@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Vishal AI</string>
+    <string name="tagline">1-मिनट की 3D कार्टून कहानी बनाएं</string>
+    <string name="sign_in_google">Google से साइन इन करें</string>
+    <string name="sign_in_subtitle">आपकी कहानियाँ, किरदार और Storyboard सुरक्षित रहें</string>
+    <string name="tab_create">बनाएं</string>
+    <string name="tab_studio">स्टूडियो</string>
+    <string name="tab_library">लाइब्रेरी</string>
+    <string name="btn_generate_storyboard">कहानी और Storyboard बनाएं</string>
+    <string name="btn_export_mp4">MP4 वीडियो बनाएं और Save करें</string>
+</resources>

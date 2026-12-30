@@ -1,0 +1,111 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStyle(style) {
+      return style is string && style in ['PIXAR_3D', 'FAIRY_TALE', 'CARTOON_BRIGHT'];
+    }
+
+    function isValidMusicMood(mood) {
+      return mood is string && mood in ['ADVENTURE', 'MAGIC', 'HAPPY', 'EMOTIONAL', 'MYSTERY'];
+    }
+
+    function isValidSubtitleStyle(subStyle) {
+      return subStyle is string && subStyle in ['CINEMA_BAR', 'YELLOW_BOLD', 'MINIMAL_BOX'];
+    }
+
+    function isValidStatus(status) {
+      return status is string && status in ['DRAFT', 'STORYBOARD_READY', 'EXPORTED'];
+    }
+
+    function isValidStoryProject(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.scriptInput is string && data.scriptInput.size() <= 6000 &&
+        data.logline is string && data.logline.size() <= 1000 &&
+        data.moral is string && data.moral.size() <= 500 &&
+        isValidStyle(data.style) &&
+        data.targetDurationSec is int && data.targetDurationSec >= 15 && data.targetDurationSec <= 180 &&
+        isValidMusicMood(data.musicMood) &&
+        data.musicEnabled is bool &&
+        (data.musicVolume is int || data.musicVolume is float) && data.musicVolume >= 0 && data.musicVolume <= 1 &&
+        data.voiceEnabled is bool &&
+        (data.voiceSpeed is int || data.voiceSpeed is float) && data.voiceSpeed >= 0.5 && data.voiceSpeed <= 1.8 &&
+        (data.voicePitch is int || data.voicePitch is float) && data.voicePitch >= 0.6 && data.voicePitch <= 1.5 &&
+        data.subtitlesEnabled is bool &&
+        isValidSubtitleStyle(data.subtitleStyle) &&
+        isValidStatus(data.status) &&
+        data.characters is list && data.characters.size() <= 12 &&
+        (data.characters.size() == 0 || data.characters[0] is map) &&
+        data.scenes is list && data.scenes.size() <= 20 &&
+        (data.scenes.size() == 0 || data.scenes[0] is map) &&
+        (!('lastExportFileName' in data) || (data.lastExportFileName is string && data.lastExportFileName.size() <= 300));
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      // User-scoped subcollection list isolated strictly by path wildcard {userId}
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(projectId);
+      allow delete: if isOwner(userId) && isValidId(projectId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(projectId) &&
+        isValidStoryProject(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll([
+          'userId', 'title', 'scriptInput', 'logline', 'moral',
+          'style', 'targetDurationSec', 'musicMood', 'musicEnabled', 'musicVolume',
+          'voiceEnabled', 'voiceSpeed', 'voicePitch',
+          'subtitlesEnabled', 'subtitleStyle', 'status',
+          'characters', 'scenes', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'title', 'scriptInput', 'logline', 'moral',
+          'style', 'targetDurationSec', 'musicMood', 'musicEnabled', 'musicVolume',
+          'voiceEnabled', 'voiceSpeed', 'voicePitch',
+          'subtitlesEnabled', 'subtitleStyle', 'status',
+          'characters', 'scenes', 'lastExportFileName', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isValidStoryProject(incoming()) &&
+        isOwner(userId) &&
+        isValidId(projectId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'scriptInput', 'logline', 'moral',
+          'style', 'targetDurationSec', 'musicMood', 'musicEnabled', 'musicVolume',
+          'voiceEnabled', 'voiceSpeed', 'voicePitch',
+          'subtitlesEnabled', 'subtitleStyle', 'status',
+          'characters', 'scenes', 'lastExportFileName', 'updatedAt'
+        ]);
+    }
+  }
+}

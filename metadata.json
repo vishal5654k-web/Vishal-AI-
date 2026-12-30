@@ -1,0 +1,6 @@
+{
+  "name": "Vishal AI",
+  "description": "Create 1-minute 3D animated cartoon stories in Hindi with consistent characters, editable storyboards, voiceover, subtitles, music, cost estimates, and MP4 export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

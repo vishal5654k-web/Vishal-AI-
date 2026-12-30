@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "StoryProject": {
+      "title": "StoryProject",
+      "description": "A user-authored 3D animated Hindi story project with consistent character bible, editable storyboard scenes, audio/subtitle preferences, and export metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID owning this story project."
+        },
+        "title": {
+          "type": "string",
+          "description": "Hindi or Hinglish story title."
+        },
+        "scriptInput": {
+          "type": "string",
+          "description": "Original story idea or script entered by the user."
+        },
+        "logline": {
+          "type": "string",
+          "description": "Short 1-line Hindi summary of the story."
+        },
+        "moral": {
+          "type": "string",
+          "description": "Optional moral or takeaway message in Hindi."
+        },
+        "style": {
+          "type": "string",
+          "enum": ["PIXAR_3D", "FAIRY_TALE", "CARTOON_BRIGHT"],
+          "description": "Selected 3D animation visual style."
+        },
+        "targetDurationSec": {
+          "type": "integer",
+          "description": "Target video duration in seconds (30, 45, or 60 for MVP)."
+        },
+        "musicMood": {
+          "type": "string",
+          "enum": ["ADVENTURE", "MAGIC", "HAPPY", "EMOTIONAL", "MYSTERY"],
+          "description": "Selected procedural background music mood."
+        },
+        "musicEnabled": {
+          "type": "boolean",
+          "description": "Whether background music is mixed into exported MP4."
+        },
+        "musicVolume": {
+          "type": "number",
+          "description": "Background music relative volume from 0.0 to 1.0."
+        },
+        "voiceEnabled": {
+          "type": "boolean",
+          "description": "Whether Hindi voiceover narration is enabled."
+        },
+        "voiceSpeed": {
+          "type": "number",
+          "description": "Speech rate multiplier from 0.5 to 1.8."
+        },
+        "voicePitch": {
+          "type": "number",
+          "description": "Speech pitch multiplier from 0.6 to 1.5."
+        },
+        "subtitlesEnabled": {
+          "type": "boolean",
+          "description": "Whether Hindi subtitles are burned into preview and MP4."
+        },
+        "subtitleStyle": {
+          "type": "string",
+          "enum": ["CINEMA_BAR", "YELLOW_BOLD", "MINIMAL_BOX"],
+          "description": "Visual caption style for Hindi subtitles."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["DRAFT", "STORYBOARD_READY", "EXPORTED"],
+          "description": "Workflow state of the story project."
+        },
+        "characters": {
+          "type": "array",
+          "description": "Bounded list (max 12) of consistent 3D cartoon character definitions."
+        },
+        "scenes": {
+          "type": "array",
+          "description": "Bounded list (max 20) of editable storyboard scenes summing to target duration."
+        },
+        "lastExportFileName": {
+          "type": "string",
+          "description": "Optional filename of the most recently exported MP4 saved locally."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp; clients submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "scriptInput",
+        "logline",
+        "moral",
+        "style",
+        "targetDurationSec",
+        "musicMood",
+        "musicEnabled",
+        "musicVolume",
+        "voiceEnabled",
+        "voiceSpeed",
+        "voicePitch",
+        "subtitlesEnabled",
+        "subtitleStyle",
+        "status",
+        "characters",
+        "scenes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/StoryProject" },
+      "description": "Per-user isolated collection of 3D Story AI projects."
+    }
+  }
+}
